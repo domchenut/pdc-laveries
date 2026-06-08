@@ -7,17 +7,14 @@
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin:0; min-height:100vh; background:#eef1f6; color:#1f2430;
+  body { margin:0; min-height:100vh; background:#eef1f6; color:#1f2430;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    display:flex; flex-direction:column; align-items:center;
-  }
+    display:flex; flex-direction:column; align-items:center; }
   .top { width:100%; background:#1d4ed8; color:#fff; padding:22px 18px 26px; text-align:center; }
   .top .brand { font-size:13px; letter-spacing:.14em; text-transform:uppercase; opacity:.85; }
   .top .lav { font-size:30px; font-weight:800; margin-top:4px; line-height:1.1; }
   .wrap { width:100%; max-width:480px; padding:18px 18px 40px; flex:1; }
   .q { text-align:center; color:#475569; font-size:15px; margin:18px 0 16px; }
-
   .card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:16px 16px 18px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
   .hd { display:flex; align-items:center; gap:14px; }
   .hd .ic { font-size:28px; width:50px; height:50px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
@@ -26,25 +23,17 @@
   .b-probleme .ic { background:#fee2e2; }
   .b-maint .ic { background:#ffedd5; }
   .b-net .ic { background:#dcfce7; }
-
   .ml { display:block; font-size:12px; color:#64748b; font-weight:600; margin:14px 0 5px; }
   select.msel { width:100%; padding:12px 10px; font-size:16px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; }
-  a.go {
-    display:block; text-align:center; text-decoration:none; margin-top:14px;
-    background:#1d4ed8; color:#fff; font-weight:700; font-size:16px; padding:13px; border-radius:12px;
-  }
+  a.go { display:block; text-align:center; text-decoration:none; margin-top:14px;
+    background:#1d4ed8; color:#fff; font-weight:700; font-size:16px; padding:13px; border-radius:12px; }
   a.go:active { background:#1741b8; }
-
-  a.btn {
-    display:flex; align-items:center; gap:14px; text-decoration:none; color:#1f2430;
-    background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px 16px;
-    margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,.05);
-  }
+  a.btn { display:flex; align-items:center; gap:14px; text-decoration:none; color:#1f2430;
+    background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px 16px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
   .btn .ic { font-size:28px; width:50px; height:50px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
   .btn .t { font-weight:700; font-size:17px; }
   .btn .s { color:#64748b; font-size:13px; margin-top:2px; }
   .btn .chev { margin-left:auto; color:#cbd5e1; font-size:22px; }
-
   .pick { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; margin-bottom:16px; }
   .pick label { font-size:13px; color:#475569; font-weight:600; display:block; margin-bottom:6px; }
   .pick select { width:100%; padding:11px 10px; font-size:16px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; }
@@ -60,410 +49,76 @@
   <div class="wrap">
     <div id="picker"></div>
     <div class="q">Que souhaites-tu déclarer&nbsp;?</div>
-
     <div class="card b-probleme">
       <div class="hd"><div class="ic">🔴</div><div><div class="t">Signaler un problème</div><div class="s">Panne, dysfonctionnement, machine HS…</div></div></div>
       <label class="ml">Machine concernée</label>
       <select class="msel" id="machProb"></select>
       <a class="go" id="lnkProbleme" target="_blank" rel="noopener noreferrer">Continuer&nbsp;›</a>
     </div>
-
     <div class="card b-maint">
       <div class="hd"><div class="ic">🔧</div><div><div class="t">Passage maintenance</div><div class="s">Société, machine, intervention réalisée</div></div></div>
       <label class="ml">Machine concernée</label>
       <select class="msel" id="machMaint"></select>
       <a class="go" id="lnkMaint" target="_blank" rel="noopener noreferrer">Continuer&nbsp;›</a>
     </div>
-
     <a class="btn b-net" id="lnkNet" target="_blank" rel="noopener noreferrer">
       <div class="ic">🧹</div>
       <div><div class="t">Passage nettoyage</div><div class="s">Valider le passage (+ alerte si besoin)</div></div>
       <div class="chev">›</div>
     </a>
-
     <div class="foot">Réservé au personnel · PDC Laveries</div>
   </div>
-
 <script>
-/* ====== URL des 3 formulaires Airtable ====== */
-const FORMS = {
+var FORMS = {
   probleme:    "https://airtable.com/appNVwihepErGYUWA/shr04cmOUzQEp02Lw",
   maintenance: "https://airtable.com/appNVwihepErGYUWA/shrxjYK8z49g05htK",
   nettoyage:   "https://airtable.com/appNVwihepErGYUWA/shrICJGujQXHXivIL"
 };
-/* ====== Machines par laverie (généré automatiquement) ====== */
-const MACHINES = {
-  "Feuteries": [
-    {
-      "v": "FEU-10",
-      "l": "FEU-10 — Lave-linge 6 kg"
-    },
-    {
-      "v": "FEU-11",
-      "l": "FEU-11 — Lave-linge 6 kg"
-    },
-    {
-      "v": "FEU-12",
-      "l": "FEU-12 — Lave-linge 6 kg"
-    },
-    {
-      "v": "FEU-13",
-      "l": "FEU-13 — Lave-linge 12 kg"
-    },
-    {
-      "v": "FEU-14",
-      "l": "FEU-14 — Lave-linge 18 kg"
-    },
-    {
-      "v": "FEU-15",
-      "l": "FEU-15 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "FEU-16",
-      "l": "FEU-16 — Sèche-linge"
-    },
-    {
-      "v": "FEU-17",
-      "l": "FEU-17 — Sèche-linge"
-    },
-    {
-      "v": "FEU-18",
-      "l": "FEU-18 — Distributeur lessive"
-    },
-    {
-      "v": "FEU-CENTRALE",
-      "l": "FEU-CENTRALE — Centrale de paiement"
-    },
-    {
-      "v": "FEU-BILLETS",
-      "l": "FEU-BILLETS — Lecteur de billets"
-    },
-    {
-      "v": "FEU-MONNAYEUR",
-      "l": "FEU-MONNAYEUR — Monnayeur"
-    },
-    {
-      "v": "FEU-CB",
-      "l": "FEU-CB — Terminal CB"
-    }
-  ],
-  "Forêt": [
-    {
-      "v": "FOR-10",
-      "l": "FOR-10 — Lave-linge 20 kg"
-    },
-    {
-      "v": "FOR-11",
-      "l": "FOR-11 — Lave-linge 10 kg"
-    },
-    {
-      "v": "FOR-12",
-      "l": "FOR-12 — Lave-linge 7 kg"
-    },
-    {
-      "v": "FOR-13",
-      "l": "FOR-13 — Lave-linge 7 kg"
-    },
-    {
-      "v": "FOR-14",
-      "l": "FOR-14 — Lave-linge 7 kg"
-    },
-    {
-      "v": "FOR-15",
-      "l": "FOR-15 — Lave-linge 7 kg"
-    },
-    {
-      "v": "FOR-16",
-      "l": "FOR-16 — Sèche-linge"
-    },
-    {
-      "v": "FOR-17",
-      "l": "FOR-17 — Sèche-linge"
-    },
-    {
-      "v": "FOR-18",
-      "l": "FOR-18 — Distributeur lessive"
-    },
-    {
-      "v": "FOR-CENTRALE",
-      "l": "FOR-CENTRALE — Centrale de paiement"
-    },
-    {
-      "v": "FOR-BILLETS",
-      "l": "FOR-BILLETS — Lecteur de billets"
-    },
-    {
-      "v": "FOR-MONNAYEUR",
-      "l": "FOR-MONNAYEUR — Monnayeur"
-    },
-    {
-      "v": "FOR-CB",
-      "l": "FOR-CB — Terminal CB"
-    }
-  ],
-  "Sévigné": [
-    {
-      "v": "SEV-11",
-      "l": "SEV-11 — Lave-linge"
-    },
-    {
-      "v": "SEV-12",
-      "l": "SEV-12 — Lave-linge 6 kg"
-    },
-    {
-      "v": "SEV-13",
-      "l": "SEV-13 — Lave-linge 6 kg"
-    },
-    {
-      "v": "SEV-14",
-      "l": "SEV-14 — Lave-linge 6 kg"
-    },
-    {
-      "v": "SEV-15",
-      "l": "SEV-15 — Lave-linge 16 kg"
-    },
-    {
-      "v": "SEV-16",
-      "l": "SEV-16 — Lave-linge 16 kg"
-    },
-    {
-      "v": "SEV-17",
-      "l": "SEV-17 — Lave-linge 22 kg"
-    },
-    {
-      "v": "SEV-18",
-      "l": "SEV-18 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "SEV-19",
-      "l": "SEV-19 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "SEV-20",
-      "l": "SEV-20 — Sèche-linge 20 kg"
-    },
-    {
-      "v": "SEV-21",
-      "l": "SEV-21 — Distributeur lessive"
-    },
-    {
-      "v": "SEV-CENTRALE",
-      "l": "SEV-CENTRALE — Centrale de paiement"
-    },
-    {
-      "v": "SEV-BILLETS",
-      "l": "SEV-BILLETS — Lecteur de billets"
-    },
-    {
-      "v": "SEV-MONNAYEUR",
-      "l": "SEV-MONNAYEUR — Monnayeur"
-    },
-    {
-      "v": "SEV-CB",
-      "l": "SEV-CB — Terminal CB"
-    }
-  ],
-  "Louis Armand": [
-    {
-      "v": "LA-11",
-      "l": "LA-11 — Lave-linge 7 kg"
-    },
-    {
-      "v": "LA-12",
-      "l": "LA-12 — Lave-linge 7 kg"
-    },
-    {
-      "v": "LA-13",
-      "l": "LA-13 — Lave-linge 7 kg"
-    },
-    {
-      "v": "LA-14",
-      "l": "LA-14 — Lave-linge 10 kg"
-    },
-    {
-      "v": "LA-15",
-      "l": "LA-15 — Lave-linge 18 kg"
-    },
-    {
-      "v": "LA-16",
-      "l": "LA-16 — Lave-linge 18 kg"
-    },
-    {
-      "v": "LA-17",
-      "l": "LA-17 — Distributeur lessive"
-    },
-    {
-      "v": "LA-20",
-      "l": "LA-20 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "LA-21",
-      "l": "LA-21 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "LA-22",
-      "l": "LA-22 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "LA-CENTRALE",
-      "l": "LA-CENTRALE — Centrale de paiement"
-    },
-    {
-      "v": "LA-BILLETS",
-      "l": "LA-BILLETS — Lecteur de billets"
-    },
-    {
-      "v": "LA-MONNAYEUR",
-      "l": "LA-MONNAYEUR — Monnayeur"
-    },
-    {
-      "v": "LA-CB",
-      "l": "LA-CB — Terminal CB"
-    }
-  ],
-  "Paris": [
-    {
-      "v": "PAR-10",
-      "l": "PAR-10 — Lave-linge 18 kg"
-    },
-    {
-      "v": "PAR-11",
-      "l": "PAR-11 — Lave-linge 16 kg"
-    },
-    {
-      "v": "PAR-12",
-      "l": "PAR-12 — Lave-linge 10 kg"
-    },
-    {
-      "v": "PAR-13",
-      "l": "PAR-13 — Lave-linge 7 kg"
-    },
-    {
-      "v": "PAR-14",
-      "l": "PAR-14 — Lave-linge 7 kg"
-    },
-    {
-      "v": "PAR-15",
-      "l": "PAR-15 — Lave-linge 7 kg"
-    },
-    {
-      "v": "PAR-16",
-      "l": "PAR-16 — Lave-linge 7 kg"
-    },
-    {
-      "v": "PAR-18",
-      "l": "PAR-18 — Sèche-linge 18 kg"
-    },
-    {
-      "v": "PAR-19",
-      "l": "PAR-19 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "PAR-20",
-      "l": "PAR-20 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "PAR-21",
-      "l": "PAR-21 — Distributeur lessive"
-    },
-    {
-      "v": "PAR-CENTRALE",
-      "l": "PAR-CENTRALE — Centrale de paiement"
-    },
-    {
-      "v": "PAR-BILLETS",
-      "l": "PAR-BILLETS — Lecteur de billets"
-    },
-    {
-      "v": "PAR-MONNAYEUR",
-      "l": "PAR-MONNAYEUR — Monnayeur"
-    },
-    {
-      "v": "PAR-CB",
-      "l": "PAR-CB — Terminal CB"
-    }
-  ],
-  "Grande Rue": [
-    {
-      "v": "GR-10",
-      "l": "GR-10 — Lave-linge 8 kg"
-    },
-    {
-      "v": "GR-11",
-      "l": "GR-11 — Lave-linge 8 kg"
-    },
-    {
-      "v": "GR-12",
-      "l": "GR-12 — Lave-linge 8 kg"
-    },
-    {
-      "v": "GR-13",
-      "l": "GR-13 — Lave-linge 8 kg"
-    },
-    {
-      "v": "GR-14",
-      "l": "GR-14 — Lave-linge 8 kg"
-    },
-    {
-      "v": "GR-15",
-      "l": "GR-15 — Lave-linge 16 kg"
-    },
-    {
-      "v": "GR-16",
-      "l": "GR-16 — Distributeur lessive"
-    },
-    {
-      "v": "GR-17",
-      "l": "GR-17 — Distributeur lessive"
-    },
-    {
-      "v": "GR-30",
-      "l": "GR-30 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "GR-33",
-      "l": "GR-33 — Sèche-linge 14 kg"
-    },
-    {
-      "v": "GR-CENTRALE",
-      "l": "GR-CENTRALE — Centrale de paiement"
-    },
-    {
-      "v": "GR-BILLETS",
-      "l": "GR-BILLETS — Lecteur de billets"
-    },
-    {
-      "v": "GR-MONNAYEUR",
-      "l": "GR-MONNAYEUR — Monnayeur"
-    },
-    {
-      "v": "GR-CB",
-      "l": "GR-CB — Terminal CB"
-    }
-  ],
-  "Libération": [],
-  "Général Ferrié": []
-};
-/* =========================================================== */
-
-const LAVERIES = Object.keys(MACHINES);
-const enc = encodeURIComponent;
-
-function getLaverie(){
-  const p = new URLSearchParams(location.search);
-  return p.get("laverie") || p.get("lav") || "";
-}
+var MACHINES = {"Feuteries":[{"v":"FEU-10","l":"FEU-10 — Lave-linge 6 kg"},{"v":"FEU-11","l":"FEU-11 — Lave-linge 6 kg"},{"v":"FEU-12","l":"FEU-12 — Lave-linge 6 kg"},{"v":"FEU-13","l":"FEU-13 — Lave-linge 12 kg"},{"v":"FEU-14","l":"FEU-14 — Lave-linge 18 kg"},{"v":"FEU-15","l":"FEU-15 — Sèche-linge 14 kg"},{"v":"FEU-16","l":"FEU-16 — Sèche-linge"},{"v":"FEU-17","l":"FEU-17 — Sèche-linge"},{"v":"FEU-18","l":"FEU-18 — Distributeur lessive"},{"v":"FEU-CENTRALE","l":"FEU-CENTRALE — Centrale de paiement"},{"v":"FEU-BILLETS","l":"FEU-BILLETS — Lecteur de billets"},{"v":"FEU-MONNAYEUR","l":"FEU-MONNAYEUR — Monnayeur"},{"v":"FEU-CB","l":"FEU-CB — Terminal CB"}],"Forêt":[{"v":"FOR-10","l":"FOR-10 — Lave-linge 20 kg"},{"v":"FOR-11","l":"FOR-11 — Lave-linge 10 kg"},{"v":"FOR-12","l":"FOR-12 — Lave-linge 7 kg"},{"v":"FOR-13","l":"FOR-13 — Lave-linge 7 kg"},{"v":"FOR-14","l":"FOR-14 — Lave-linge 7 kg"},{"v":"FOR-15","l":"FOR-15 — Lave-linge 7 kg"},{"v":"FOR-16","l":"FOR-16 — Sèche-linge"},{"v":"FOR-17","l":"FOR-17 — Sèche-linge"},{"v":"FOR-18","l":"FOR-18 — Distributeur lessive"},{"v":"FOR-CENTRALE","l":"FOR-CENTRALE — Centrale de paiement"},{"v":"FOR-BILLETS","l":"FOR-BILLETS — Lecteur de billets"},{"v":"FOR-MONNAYEUR","l":"FOR-MONNAYEUR — Monnayeur"},{"v":"FOR-CB","l":"FOR-CB — Terminal CB"}],"Sévigné":[{"v":"SEV-11","l":"SEV-11 — Lave-linge"},{"v":"SEV-12","l":"SEV-12 — Lave-linge 6 kg"},{"v":"SEV-13","l":"SEV-13 — Lave-linge 6 kg"},{"v":"SEV-14","l":"SEV-14 — Lave-linge 6 kg"},{"v":"SEV-15","l":"SEV-15 — Lave-linge 16 kg"},{"v":"SEV-16","l":"SEV-16 — Lave-linge 16 kg"},{"v":"SEV-17","l":"SEV-17 — Lave-linge 22 kg"},{"v":"SEV-18","l":"SEV-18 — Sèche-linge 14 kg"},{"v":"SEV-19","l":"SEV-19 — Sèche-linge 14 kg"},{"v":"SEV-20","l":"SEV-20 — Sèche-linge 20 kg"},{"v":"SEV-21","l":"SEV-21 — Distributeur lessive"},{"v":"SEV-CENTRALE","l":"SEV-CENTRALE — Centrale de paiement"},{"v":"SEV-BILLETS","l":"SEV-BILLETS — Lecteur de billets"},{"v":"SEV-MONNAYEUR","l":"SEV-MONNAYEUR — Monnayeur"},{"v":"SEV-CB","l":"SEV-CB — Terminal CB"}],"Louis Armand":[{"v":"LA-11","l":"LA-11 — Lave-linge 7 kg"},{"v":"LA-12","l":"LA-12 — Lave-linge 7 kg"},{"v":"LA-13","l":"LA-13 — Lave-linge 7 kg"},{"v":"LA-14","l":"LA-14 — Lave-linge 10 kg"},{"v":"LA-15","l":"LA-15 — Lave-linge 18 kg"},{"v":"LA-16","l":"LA-16 — Lave-linge 18 kg"},{"v":"LA-17","l":"LA-17 — Distributeur lessive"},{"v":"LA-20","l":"LA-20 — Sèche-linge 14 kg"},{"v":"LA-21","l":"LA-21 — Sèche-linge 14 kg"},{"v":"LA-22","l":"LA-22 — Sèche-linge 14 kg"},{"v":"LA-CENTRALE","l":"LA-CENTRALE — Centrale de paiement"},{"v":"LA-BILLETS","l":"LA-BILLETS — Lecteur de billets"},{"v":"LA-MONNAYEUR","l":"LA-MONNAYEUR — Monnayeur"},{"v":"LA-CB","l":"LA-CB — Terminal CB"}],"Paris":[{"v":"PAR-10","l":"PAR-10 — Lave-linge 18 kg"},{"v":"PAR-11","l":"PAR-11 — Lave-linge 16 kg"},{"v":"PAR-12","l":"PAR-12 — Lave-linge 10 kg"},{"v":"PAR-13","l":"PAR-13 — Lave-linge 7 kg"},{"v":"PAR-14","l":"PAR-14 — Lave-linge 7 kg"},{"v":"PAR-15","l":"PAR-15 — Lave-linge 7 kg"},{"v":"PAR-16","l":"PAR-16 — Lave-linge 7 kg"},{"v":"PAR-18","l":"PAR-18 — Sèche-linge 18 kg"},{"v":"PAR-19","l":"PAR-19 — Sèche-linge 14 kg"},{"v":"PAR-20","l":"PAR-20 — Sèche-linge 14 kg"},{"v":"PAR-21","l":"PAR-21 — Distributeur lessive"},{"v":"PAR-CENTRALE","l":"PAR-CENTRALE — Centrale de paiement"},{"v":"PAR-BILLETS","l":"PAR-BILLETS — Lecteur de billets"},{"v":"PAR-MONNAYEUR","l":"PAR-MONNAYEUR — Monnayeur"},{"v":"PAR-CB","l":"PAR-CB — Terminal CB"}],"Grande Rue":[{"v":"GR-10","l":"GR-10 — Lave-linge 8 kg"},{"v":"GR-11","l":"GR-11 — Lave-linge 8 kg"},{"v":"GR-12","l":"GR-12 — Lave-linge 8 kg"},{"v":"GR-13","l":"GR-13 — Lave-linge 8 kg"},{"v":"GR-14","l":"GR-14 — Lave-linge 8 kg"},{"v":"GR-15","l":"GR-15 — Lave-linge 16 kg"},{"v":"GR-16","l":"GR-16 — Distributeur lessive"},{"v":"GR-17","l":"GR-17 — Distributeur lessive"},{"v":"GR-30","l":"GR-30 — Sèche-linge 14 kg"},{"v":"GR-33","l":"GR-33 — Sèche-linge 14 kg"},{"v":"GR-CENTRALE","l":"GR-CENTRALE — Centrale de paiement"},{"v":"GR-BILLETS","l":"GR-BILLETS — Lecteur de billets"},{"v":"GR-MONNAYEUR","l":"GR-MONNAYEUR — Monnayeur"},{"v":"GR-CB","l":"GR-CB — Terminal CB"}],"Libération":[],"Général Ferrié":[]};
+var LAVERIES = Object.keys(MACHINES);
+var enc = encodeURIComponent;
+function getLaverie(){ var p = new URLSearchParams(location.search); return p.get("laverie") || p.get("lav") || ""; }
 function prefillUrl(base, fields, alwaysHide){
-  if(!base || base.indexOf("REMPLACER")===0) return "#";
+  if(!base) return "#";
   alwaysHide = alwaysHide || [];
-  const parts = [];
+  var parts = [];
   Object.keys(fields).forEach(function(k){
-    const v = fields[k];
-    const has = (v!=null && v!=="");
-    if(has) parts.push("prefill_"+enc(k)+"="+enc(v));
-    if(has || alwaysHide.indexOf(k)>=0) parts.push("hide_"+enc(k)+"=true");
+    var v = fields[k]; var has = (v != null && v !== "");
+    if(has) parts.push("prefill_" + enc(k) + "=" + enc(v));
+    if(has || alwaysHide.indexOf(k) >= 0) parts.push("hide_" + enc(k) + "=true");
   });
-  return base + (base.indexOf("?")>=0 ? "&" : "?") + parts.join("&");
+  return base + (base.indexOf("?") >= 0 ? "&" : "?") + parts.join("&");
 }
 function fillSelect(sel, lav){
-  const list =
+  var list = MACHINES[lav] || [];
+  var html = '<option value="">— Pas une machine précise —</option>';
+  list.forEach(function(mc){ html += '<option value="' + mc.v + '">' + mc.l + '</option>'; });
+  sel.innerHTML = html;
+}
+function updateLinks(lav){
+  var pm = document.getElementById("machProb").value;
+  var mm = document.getElementById("machMaint").value;
+  document.getElementById("lnkProbleme").href = prefillUrl(FORMS.probleme, { "Laverie":lav, "Source":"Salarié (terrain)", "Machine":pm }, ["Machine"]);
+  document.getElementById("lnkMaint").href = prefillUrl(FORMS.maintenance, { "Laverie":lav, "Type de passage":"Maintenance", "Machine":mm }, ["Machine"]);
+  document.getElementById("lnkNet").href = prefillUrl(FORMS.nettoyage, { "Laverie":lav, "Type de passage":"Ménage" });
+}
+function build(lav){
+  document.getElementById("lavName").textContent = lav || "Choisis ta laverie";
+  fillSelect(document.getElementById("machProb"), lav);
+  fillSelect(document.getElementById("machMaint"), lav);
+  updateLinks(lav);
+}
+function renderPicker(){
+  var el = document.getElementById("picker");
+  el.innerHTML = '<div class="warn">Aucune laverie indiquée dans le lien. Choisis-la ci-dessous.</div>'
+    + '<div class="pick"><label>Laverie</label><select id="lavSel"><option value="">— Choisir —</option>'
+    + LAVERIES.map(function(l){ return '<option>' + l + '</option>'; }).join("") + '</select></div>';
+  document.getElementById("lavSel").addEventListener("change", function(e){ currentLav = e.target.value; build(e.target.value); });
+}
+var currentLav = getLaverie();
+document.getElementById("machProb").addEventListener("change", function(){ updateLinks(currentLav); });
+document.getElementById("machMaint").addEventListener("change", function(){ updateLinks(currentLav); });
+if(currentLav){ build(currentLav); } else { renderPicker(); build(""); }
+</script>
+</body>
+</html>
