@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>PDC Laveries — Signalement</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin:0; min-height:100vh; background:#eef1f6; color:#1f2430;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .top { width:100%; background:#1d4ed8; color:#fff; padding:22px 18px 26px; text-align:center; }
+  .top .brand { font-size:13px; letter-spacing:.14em; text-transform:uppercase; opacity:.85; }
+  .top .lav { font-size:30px; font-weight:800; margin-top:4px; line-height:1.1; }
+  .wrap { width:100%; max-width:480px; padding:18px 18px 40px; flex:1; }
+  .q { text-align:center; color:#475569; font-size:15px; margin:18px 0 16px; }
+  a.btn {
+    display:flex; align-items:center; gap:14px; text-decoration:none; color:#1f2430;
+    background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px 18px;
+    margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,.05); transition:transform .08s, box-shadow .12s;
+  }
+  a.btn:active { transform:scale(.985); box-shadow:0 1px 1px rgba(0,0,0,.04); }
+  .btn .ic { font-size:30px; width:52px; height:52px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .btn .tx .t { font-weight:700; font-size:17px; }
+  .btn .tx .s { color:#64748b; font-size:13px; margin-top:2px; }
+  .btn .chev { margin-left:auto; color:#cbd5e1; font-size:22px; }
+  .b-probleme .ic { background:#fee2e2; }
+  .b-maint .ic { background:#ffedd5; }
+  .b-net .ic { background:#dcfce7; }
+  .pick { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+  .pick label { font-size:13px; color:#475569; font-weight:600; display:block; margin-bottom:6px; }
+  select { width:100%; padding:11px 10px; font-size:16px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; }
+  .foot { text-align:center; color:#94a3b8; font-size:12px; margin-top:18px; }
+  .warn { background:#fef9c3; border:1px solid #fde68a; color:#854d0e; border-radius:12px; padding:12px 14px; font-size:13px; margin-bottom:16px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">PDC Laveries</div>
+    <div class="lav" id="lavName">Laverie</div>
+  </div>
+  <div class="wrap">
+    <div id="picker"></div>
+    <div class="q">Que souhaites-tu déclarer&nbsp;?</div>
+
+    <a class="btn b-probleme" id="lnkProbleme" target="_blank" rel="noopener noreferrer">
+      <div class="ic">🔴</div>
+      <div class="tx"><div class="t">Signaler un problème</div><div class="s">Panne, dysfonctionnement, machine HS…</div></div>
+      <div class="chev">›</div>
+    </a>
+
+    <a class="btn b-maint" id="lnkMaint" target="_blank" rel="noopener noreferrer">
+      <div class="ic">🔧</div>
+      <div class="tx"><div class="t">Passage maintenance</div><div class="s">Société, machine, intervention réalisée</div></div>
+      <div class="chev">›</div>
+    </a>
+
+    <a class="btn b-net" id="lnkNet" target="_blank" rel="noopener noreferrer">
+      <div class="ic">🧹</div>
+      <div class="tx"><div class="t">Passage nettoyage</div><div class="s">Valider le passage (+ alerte si besoin)</div></div>
+      <div class="chev">›</div>
+    </a>
+
+    <div class="foot">Réservé au personnel · PDC Laveries</div>
+  </div>
+
+<script>
+/* ====== CONFIG — À COMPLÉTER avec les 3 URL de formulaires Airtable ======
+   Remplace chaque valeur par l'URL "Share form" du formulaire Airtable correspondant. */
+const FORMS = {
+  probleme:    "https://airtable.com/appNVwihepErGYUWA/shr04cmOUzQEp02Lw",
+  maintenance: "https://airtable.com/appNVwihepErGYUWA/shrxjYK8z49g05htK",
+  nettoyage:   "https://airtable.com/appNVwihepErGYUWA/shrICJGujQXHXivIL"
+};
+/* ======================================================================== */
+
+const LAVERIES = ["Feuteries","Forêt","Sévigné","Libération","Louis Armand","Bernard le Pecq","Paris","Général Ferrié","Grande Rue"];
+
+function getLaverie(){
+  const p = new URLSearchParams(location.search);
+  return p.get("laverie") || p.get("lav") || "";
+}
+function prefillUrl(base, fields){
+  if(!base || base.indexOf("REMPLACER")===0) return "#";
+  const parts = Object.entries(fields).filter(([k,v])=>v!=null && v!=="")
+    .map(([k,v])=> "prefill_"+encodeURIComponent(k)+"="+encodeURIComponent(v)+"&hide_"+encodeURIComponent(k)+"=true");
+  return base + (base.indexOf("?")>=0 ? "&" : "?") + parts.join("&");
+}
+function build(lav){
+  document.getElementById("lavName").textContent = lav || "Choisis ta laverie";
+  document.getElementById("lnkProbleme").href = prefillUrl(FORMS.probleme,    { "Laverie":lav, "Source":"Salarié (terrain)" });
+  document.getElementById("lnkMaint").href    = prefillUrl(FORMS.maintenance, { "Laverie":lav, "Type de passage":"Maintenance" });
+  document.getElementById("lnkNet").href      = prefillUrl(FORMS.nettoyage,   { "Laverie":lav, "Type de passage":"Ménage" });
+}
+function renderPicker(){
+  const el = document.getElementById("picker");
+  el.innerHTML = `<div class="warn">Aucune laverie indiquée dans le lien. Choisis-la ci-dessous (ou scanne le QR de la laverie).</div>
+    <div class="pick"><label>Laverie</label>
+      <select id="lavSel"><option value="">— Choisir —</option>${LAVERIES.map(l=>`<option>${l}</option>`).join("")}</select>
+    </div>`;
+  document.getElementById("lavSel").addEventListener("change", e=> build(e.target.value));
+}
+
+const lav = getLaverie();
+if(lav) build(lav); else { renderPicker(); build(""); }
+</script>
+</body>
+</html>
